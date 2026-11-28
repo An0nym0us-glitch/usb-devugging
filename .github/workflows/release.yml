@@ -18,25 +18,9 @@ jobs:
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0
+          tag_name: v1.1
           target_commitish: ${{ github.sha }}
-          name: Scrcpy Mobile v1.0
+          body_path: release-notes.md
+          name: Scrcpy Mobile v1.1
           make_latest: true
-          files: apk/ScrcpyMobile-1.0.apk
-          body: |
-            Mirror and control another Android phone from your phone over USB OTG,
-            using the official scrcpy server 5.0.1. No PC, no root.
-
-            **Install:** download `ScrcpyMobile-1.0.apk` below and open it on the
-            phone you will control from (Android 6+). Allow "Install unknown apps" if asked.
-
-            **Use:**
-            1. On the other phone, enable Developer options → USB debugging.
-            2. Connect both phones with an OTG cable/adapter.
-            3. Open Scrcpy Mobile → "Mirror <device>", then accept "Allow USB debugging" on the other phone.
-
-            Features: multi-touch, keyboard, audio (target Android 11+), H.264/H.265/AV1,
-            navigation buttons, screen-off mode. Wi-Fi works only with `adb tcpip 5555`
-            (pairing-code wireless debugging is not supported).
-
-            If a previous version is installed and updating fails, uninstall it first.
+          files: apk/ScrcpyMobile-1.1.apk

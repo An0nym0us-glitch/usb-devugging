@@ -31,8 +31,8 @@ public final class VideoDecoder {
     private Surface surface;
     private volatile MediaCodec codec;
     private Thread drainThread;
-    private int width;
-    private int height;
+    private volatile int width;
+    private volatile int height;
     private byte[] lastConfig;
     private boolean waitKeyFrame = true;
     private boolean firstFrameNotified;
@@ -105,6 +105,8 @@ public final class VideoDecoder {
                 }
                 feed(data, config ? 0 : pts, config, key);
             }
+        } catch (java.io.EOFException e) {
+            reason = "Video stream closed by the device";
         } catch (IOException e) {
             reason = e.getMessage() != null ? e.getMessage() : reason;
         } catch (RuntimeException e) {

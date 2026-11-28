@@ -42,6 +42,8 @@ public final class ScrcpySession implements Closeable {
     private Controller controller;
     private volatile boolean closed;
     private String deviceName = "";
+    private Surface surface;
+    private boolean surfaceLost;
 
     public ScrcpySession(AdbConnection adb, ScrcpyOptions options, Callback callback) {
         this.adb = adb;
@@ -85,8 +87,11 @@ public final class ScrcpySession implements Closeable {
         controller = new Controller(controlStream);
         controller.start();
 
-        video = new VideoDecoder(vin, callback, this::onStreamEnded);
-        video.start();
+        synchronized (this) {
+            video = new VideoDecoder(vin, callback, this::onStreamEnded);
+            video.setSurface(surface);
+            video.start();
+        }
 
         if (audioStream != null) {
             audio = new AudioPlayer(new DataInputStream(audioStream.getInputStream()), callback);
@@ -150,9 +155,20 @@ public final class ScrcpySession implements Closeable {
         return video;
     }
 
-    public void setSurface(Surface surface) {
-        if (video != null) video.setSurface(surface);
-        if (surface != null && controller != null) controller.resetVideo();
+    /** May be called before or after start(). */
+    public synchronized void setSurface(Surface s) {
+        surface = s;
+        if (s == null) {
+            surfaceLost = true;
+        }
+        if (video == null) return;
+        video.setSurface(s);
+        // After the surface was destroyed (app in background), ask for a new key frame.
+        // Only once capture is running: the server crashes on a reset before that.
+        if (s != null && surfaceLost && video.getWidth() > 0 && controller != null) {
+            surfaceLost = false;
+            controller.resetVideo();
+        }
     }
 
     @Override

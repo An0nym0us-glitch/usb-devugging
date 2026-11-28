@@ -48,6 +48,7 @@ public class MirrorActivity extends Activity implements ScrcpySession.Callback, 
     private volatile AdbConnection adb;
     private volatile ScrcpySession session;
     private volatile boolean destroyed;
+    private volatile android.view.Surface currentSurface;
     private boolean ignoreTextChange;
     private int videoW, videoH;
 
@@ -109,14 +110,10 @@ public class MirrorActivity extends Activity implements ScrcpySession.Callback, 
             onStatus("ADB connected: " + conn.getDeviceBanner());
 
             ScrcpySession s = new ScrcpySession(conn, options, this);
+            s.setSurface(currentSurface);
             session = s;
+            s.setSurface(currentSurface); // in case the surface changed meanwhile
             s.start(this);
-            runOnUiThread(() -> {
-                SurfaceHolder holder = surfaceView.getHolder();
-                if (holder.getSurface() != null && holder.getSurface().isValid()) {
-                    s.setSurface(holder.getSurface());
-                }
-            });
         } catch (Exception e) {
             if (transport != null && adb == null) {
                 try {
@@ -166,8 +163,9 @@ public class MirrorActivity extends Activity implements ScrcpySession.Callback, 
 
     @Override
     public void surfaceCreated(SurfaceHolder holder) {
+        currentSurface = holder.getSurface();
         ScrcpySession s = session;
-        if (s != null && s.getVideo() != null) s.setSurface(holder.getSurface());
+        if (s != null) s.setSurface(currentSurface);
     }
 
     @Override
@@ -176,6 +174,7 @@ public class MirrorActivity extends Activity implements ScrcpySession.Callback, 
 
     @Override
     public void surfaceDestroyed(SurfaceHolder holder) {
+        currentSurface = null;
         ScrcpySession s = session;
         if (s != null) s.setSurface(null);
     }
