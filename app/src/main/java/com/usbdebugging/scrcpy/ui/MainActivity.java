@@ -131,25 +131,59 @@ public class MainActivity extends Activity {
 
     private void refreshUsb() {
         usbList.removeAllViews();
-        int count = 0;
-        for (UsbDevice d : usbManager.getDeviceList().values()) {
-            if (UsbTransport.findAdbInterface(d) == null) continue;
-            count++;
-            Button b = new Button(this);
-            String name = (d.getManufacturerName() != null ? d.getManufacturerName() + " " : "")
-                    + (d.getProductName() != null ? d.getProductName() : d.getDeviceName());
-            b.setText("Mirror " + name);
-            b.setAllCaps(false);
-            b.setOnClickListener(v -> connectUsb(d));
-            usbList.addView(b);
+        if (!getPackageManager().hasSystemFeature(android.content.pm.PackageManager.FEATURE_USB_HOST)) {
+            addInfo("⚠ This phone reports no USB host (OTG) support, so it cannot see other "
+                    + "phones over USB. Use the Wi-Fi option instead.");
         }
-        if (count == 0) {
-            TextView t = new TextView(this);
-            t.setText("No device with USB debugging found. Connect the other phone via OTG and "
-                    + "make sure USB debugging is enabled on it.");
-            t.setPadding(0, 8, 0, 8);
-            usbList.addView(t);
+        java.util.Collection<UsbDevice> devices = usbManager.getDeviceList().values();
+        if (devices.isEmpty()) {
+            addInfo("No USB device seen at all — this phone is not acting as USB host right now.\n"
+                    + "• Use an OTG adapter on THIS phone's side (with a C-to-C cable either phone "
+                    + "may become host; try swapping the cable ends or re-plugging).\n"
+                    + "• Xiaomi/Redmi, Oppo, Realme, Vivo: turn on Settings → OTG on this phone "
+                    + "(it switches itself off after ~10 min).\n"
+                    + "• The other phone should start charging when connected correctly.");
+            return;
         }
+        for (UsbDevice d : devices) {
+            String name = describe(d);
+            if (UsbTransport.findAdbInterface(d) != null) {
+                Button b = new Button(this);
+                b.setText("Mirror " + name);
+                b.setAllCaps(false);
+                b.setOnClickListener(v -> connectUsb(d));
+                usbList.addView(b);
+            } else {
+                StringBuilder itfs = new StringBuilder();
+                for (int i = 0; i < d.getInterfaceCount(); i++) {
+                    android.hardware.usb.UsbInterface itf = d.getInterface(i);
+                    itfs.append(String.format(" %02x/%02x/%02x", itf.getInterfaceClass(),
+                            itf.getInterfaceSubclass(), itf.getInterfaceProtocol()));
+                }
+                addInfo("Found " + name + ", but it has no ADB interface (interfaces:" + itfs + ").\n"
+                        + "→ On it, turn on Developer options → USB debugging (toggle it off and on "
+                        + "again), and set USB mode to \"File transfer\".");
+            }
+        }
+    }
+
+    private void addInfo(String text) {
+        TextView t = new TextView(this);
+        t.setText(text);
+        t.setPadding(0, 8, 0, 8);
+        usbList.addView(t);
+    }
+
+    private static String describe(UsbDevice d) {
+        String name = null;
+        try {
+            name = (d.getManufacturerName() != null ? d.getManufacturerName() + " " : "")
+                    + (d.getProductName() != null ? d.getProductName() : "");
+        } catch (SecurityException ignored) {
+            // some Android versions hide names until permission is granted
+        }
+        if (name == null || name.trim().isEmpty()) name = "USB device";
+        return name.trim() + String.format(" (%04x:%04x)", d.getVendorId(), d.getProductId());
     }
 
     private void connectUsb(UsbDevice device) {

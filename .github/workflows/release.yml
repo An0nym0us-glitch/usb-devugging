@@ -18,9 +18,9 @@ jobs:
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.1
+          tag_name: v1.2
           target_commitish: ${{ github.sha }}
           body_path: release-notes.md
-          name: Scrcpy Mobile v1.1
+          name: Scrcpy Mobile v1.2
           make_latest: true
-          files: apk/ScrcpyMobile-1.1.apk
+          files: apk/ScrcpyMobile-1.2.apk
