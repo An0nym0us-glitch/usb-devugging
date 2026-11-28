@@ -4,7 +4,7 @@ An Android app that mirrors and controls **another Android phone** from your pho
 using the official [scrcpy](https://github.com/Genymobile/scrcpy) server (v5.0.1).
 It's like running scrcpy, but your phone takes the place of the computer. No PC and no root needed.
 
-**Download:** [`apk/ScrcpyMobile-1.0.apk`](apk/ScrcpyMobile-1.0.apk)
+**Download:** the latest APK on the [Releases page](../../releases/latest) (also in [`apk/`](apk/)).
 
 ## How to use
 
