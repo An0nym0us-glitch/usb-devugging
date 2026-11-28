@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Mirror and control another Android phone"
+            android:textSize="18sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="1. On the other phone, enable Developer options → USB debugging.\n2. Connect it to this phone with a USB OTG cable/adapter.\n3. Tap it below, then accept “Allow USB debugging” on the other phone." />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="USB devices"
+                android:textSize="16sp"
+                android:textStyle="bold" />
+
+            <Button
+                android:id="@+id/refresh"
+                style="?android:attr/borderlessButtonStyle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Refresh" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/usbList"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="Wi-Fi (ADB over TCP)"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="The target must listen on TCP (run “adb tcpip 5555” on it once from a computer). Android 11+ pairing-code wireless debugging is not supported."
+            android:textSize="12sp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <EditText
+                android:id="@+id/host"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:hint="192.168.1.20:5555"
+                android:inputType="textUri"
+                android:singleLine="true" />
+
+            <Button
+                android:id="@+id/connectTcp"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Connect" />
+        </LinearLayout>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="Settings"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginTop="8dp" android:text="Max size (px, 0 = native)" />
+        <EditText android:id="@+id/maxSize" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:inputType="number" />
+
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="Video bit rate (Mbps)" />
+        <EditText android:id="@+id/bitRate" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:inputType="number" />
+
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="Max FPS (0 = unlimited)" />
+        <EditText android:id="@+id/maxFps" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:inputType="number" />
+
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="Video codec" />
+        <Spinner android:id="@+id/codec" android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+
+        <CheckBox android:id="@+id/audio" android:layout_width="wrap_content"
+            android:layout_height="wrap_content" android:text="Forward audio (target Android 11+)" />
+        <CheckBox android:id="@+id/stayAwake" android:layout_width="wrap_content"
+            android:layout_height="wrap_content" android:text="Keep target awake" />
+        <CheckBox android:id="@+id/screenOff" android:layout_width="wrap_content"
+            android:layout_height="wrap_content" android:text="Turn target screen off while mirroring" />
+        <CheckBox android:id="@+id/showTouches" android:layout_width="wrap_content"
+            android:layout_height="wrap_content" android:text="Show touches on target" />
+        <CheckBox android:id="@+id/powerOffOnClose" android:layout_width="wrap_content"
+            android:layout_height="wrap_content" android:text="Lock target when disconnecting" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:text="Uses the official scrcpy server 5.0.1 by Genymobile (Apache License 2.0)."
+            android:textSize="12sp" />
+    </LinearLayout>
+</ScrollView>
